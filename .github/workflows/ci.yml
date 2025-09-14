@@ -1,0 +1,28 @@
+name: dbt-CI
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install deps
+        run: pip install dbt-databricks dbt-labs/dbt-utils
+      - name: Compile dbt
+        working-directory: dbt
+        run: dbt deps && dbt compile
+      - name: Ephemeral build (CI schema suffix)
+        working-directory: dbt
+        run: |
+          export SCHEMA_SUFFIX=_ci_${{ github.run_id }}
+          dbt build --vars "schema_suffix: ${SCHEMA_SUFFIX}" --full-refresh

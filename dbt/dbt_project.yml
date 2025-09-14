@@ -1,0 +1,15 @@
+name: 'lakehouse_dbrx'
+version: '1.0.0'
+profile: 'lakehouse_dbrx'
+model-paths: ['models']
+snapshot-paths: ['snapshots']
+target-path: 'target'
+clean-targets: ['target', 'dbt_packages']
+
+models:
+  lakehouse_dbrx:
+    +materialized: view
+
+vars:
+  schema_suffix: ""
+  uc_catalog: "main"

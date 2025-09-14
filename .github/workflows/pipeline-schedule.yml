@@ -1,0 +1,36 @@
+name: pipeline-schedule
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install deps
+        run: pip install dbt-databricks requests pandas pyarrow
+      - name: (Optional) Trigger Azure Function for ingestion
+        if: ${{ secrets.USGS_FUNCTION_URL != '' }}
+        run: |
+          curl -sS -X POST "${{ secrets.USGS_FUNCTION_URL }}?code=${{ secrets.USGS_FUNCTION_KEY }}"
+      - name: dbt deps
+        working-directory: dbt
+        run: dbt deps
+      - name: Bronze COPY INTO
+        working-directory: dbt
+        run: dbt run --select bronze
+      - name: Snapshots (SCD2 in Silver)
+        working-directory: dbt
+        run: dbt snapshot --select dim_quake_scd2
+      - name: Build Silver & Gold + tests
+        working-directory: dbt
+        run: dbt run --select silver+ gold && dbt test --select gold

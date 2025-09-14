@@ -1,0 +1,11 @@
+lakehouse_dbrx:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: "{{ var('uc_catalog', 'main') }}"
+      schema: "silver{{ var('schema_suffix', '') }}"
+      host: DATABRICKS_HOSTNAME   # e.g., adb-xxxx.xx.azuredatabricks.net
+      http_path: DATABRICKS_HTTP_PATH  # e.g., /sql/1.0/warehouses/xxxxx
+      token: DATABRICKS_TOKEN
+      threads: 8

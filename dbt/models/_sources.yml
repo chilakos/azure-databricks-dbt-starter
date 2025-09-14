@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: usgs_earthquakes_raw
+        meta:
+          external_location: "abfss://lake@<storage>.dfs.core.windows.net/raw/usgs/"

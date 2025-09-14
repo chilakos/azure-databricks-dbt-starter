@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: bronze_usgs
+    description: Delta landing table for USGS earthquakes
+    tests:
+      - not_null:
+          column_name: id
+        severity: warn
+
+  - name: dim_quake
+    tests:
+      - not_null:
+          column_name: id
+
+  - name: fct_quake_activity
+    tests:
+      - not_null:
+          column_name: day
